@@ -17,16 +17,16 @@
 
 <br>
 
-## 556 to 5
+## 467 keys to 5
 
-We ran CryptoRot, Bandit and Semgrep on 240 open-source Python projects, 42 million lines, and read every finding by hand.
+We ran CryptoRot, Bandit and Semgrep on 240 open-source Python projects, 42 million lines, and read every finding by hand. Findings in the same function that use the same algorithm count as 1 fault, so a weakness spread over 9 lines counts once.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/proof-dark.svg">
-  <img src="docs/img/proof-light.svg" alt="556 RSA, elliptic curve and DSA keys found by CryptoRot against 5 for Bandit and 7 for Semgrep. On 40 held-out projects CryptoRot found 122 confirmed weak-crypto lines against 25 and 24, with 82% of its findings confirmed against 57% and 56%." width="100%">
+  <img src="docs/img/proof-light.svg" alt="CryptoRot found 467 of 470 RSA, elliptic curve and DSA keys, against 5 for Bandit and 7 for Semgrep. On 40 held-out projects it found 104 of 109 confirmed crypto faults, against 88 for the best post-quantum scanner, 21 for Semgrep and 19 for Snyk Code, with 82% of its alarms confirmed against 57% for Semgrep." width="100%">
 </picture>
 
-The last round was a blind test, with 40 projects picked after the rules were frozen. CryptoRot found 122 confirmed weak-crypto lines there, Semgrep 25, Bandit 24 and Snyk Code 21, and none of them caught a confirmed line that CryptoRot missed. We also ran the 5 free post-quantum scanners we could install on the same projects. The best of them found 96. Between them they caught 5 lines CryptoRot 0.7.1 missed, and 0.7.2 catches all 5. Every project, commit and label, with the reason behind each one, is published at [cryptorot.tech/compare](https://cryptorot.tech/compare).
+The last round was a blind test, with 40 projects picked after the rules were frozen. Out of 109 confirmed crypto faults that any tool found there, CryptoRot found 104, Semgrep 21, Bandit 20 and Snyk Code 19. We also ran the 5 free post-quantum scanners we could install. The best of them found 88 and matched CryptoRot on broken and retiring crypto, so most of the lead comes from RSA and elliptic curve keys, which Bandit and Semgrep have no rules for. The post-quantum scanners caught 5 faults CryptoRot 0.7.1 missed, and 0.7.2 catches them. We labelled every finding ourselves and an independent check is still to come, so every project, commit and label is published with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
 
 <br>
 
@@ -112,14 +112,14 @@ claude mcp add --transport http cryptorot https://api.cryptorot.tech/mcp
 
 ## The benchmark
 
-| Round | Projects | CryptoRot confirmed | Precision | Bandit | Semgrep |
-|:--|--:|--:|--:|--:|--:|
-| 3 | 20 | 423 | 95% | 159 | 164 |
-| 4 | 100 | 407 | 87% | 163 | 171 |
-| 5 | 40 | 125 | 84% | 32 | 22 |
-| **6, blind** | **40** | **122** | **82%** | **24** | **25** |
+| Round | Projects | Confirmed faults | CryptoRot found | Accuracy | Bandit | Semgrep |
+|:--|--:|--:|--:|--:|--:|--:|
+| 3 | 20 | 342 | 342 | 95% | 116 | 121 |
+| 4 | 100 | 327 | 327 | 87% | 131 | 137 |
+| 5 | 40 | 105 | 105 | 84% | 30 | 20 |
+| **6, blind** | **40** | **109** | **104** | **82%** | **20** | **21** |
 
-Bandit and Semgrep columns count confirmed lines each tool found. Rounds 1 and 2 used earlier versions of the engine and are on the [compare page](https://cryptorot.tech/compare) with the rest.
+A fault is one place where code uses one weak algorithm for one job. Confirmed faults counts every fault any tool found, and the Bandit and Semgrep columns count the faults each one found. Accuracy is per alarm, the share of CryptoRot's alarms that were confirmed. We wrote rules while reading rounds 3 to 5, so they score higher than the blind round. Rounds 1 and 2 used earlier versions of the engine and are on the [compare page](https://cryptorot.tech/compare) with the rest.
 
 <br>
 
