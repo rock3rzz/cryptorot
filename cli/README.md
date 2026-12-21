@@ -1,0 +1,51 @@
+<a href="https://cryptorot.tech"><img src="https://raw.githubusercontent.com/rock3rzz/cryptorot/main/docs/img/hero.webp" alt="A padlock rusts, springs open in 2030 and collapses by 2035. RSA retires after 2030." width="100%"></a>
+
+# CryptoRot
+
+Find the encryption in your Python and Java code that is broken today or about to be retired, with the year each one has to go and what to use instead.
+
+RSA is a lock that keeps logins, payments and websites private. Quantum computers will be able to open it, so NIST, the US standards body, retires it after 2030. This tool shows you where your code still uses it.
+
+## Use it
+
+```
+pip install cryptorot
+cryptorot .
+```
+
+```
+now   MD5 hash  A.java:2
+      Switch to SHA-256 or SHA-3. Hash passwords with Argon2id or scrypt.
+2030  RSA  a.py:2
+      Encryption and key exchange: ML-KEM (FIPS 203) ...
+
+2 to fix: 1 broken today, 0 with a standards deadline, 1 that quantum computers will break
+```
+
+| You want to | Run |
+|---|---|
+| Scan a public GitHub project | `cryptorot https://github.com/paramiko/paramiko` |
+| Stop a build when something is broken today | `cryptorot . --fail-on now` |
+| Get a cryptography inventory (CycloneDX CBOM) | `cryptorot . --format cbom -o cbom.json` |
+| Send results to GitHub code scanning | `cryptorot . --format sarif -o cryptorot.sarif` |
+| Get everything as JSON | `cryptorot . --format json` |
+
+`--fail-on` takes `now`, `policy` and `quantum`, separated by commas. The exit code is 0 when the build can pass, 1 when `--fail-on` matched and 2 when the scan could not run.
+
+## What happens to your code
+
+This package is a small client. It sends your `.py` and `.java` files to `api.cryptorot.tech` over HTTPS, the scan runs there and the files are deleted when it ends. We keep no copy and use none of it for training. Inside a git repository, files in your `.gitignore` are never sent. [Privacy](https://cryptorot.tech/privacy)
+
+## How well it works
+
+We ran CryptoRot and other scanners on 40 open source Python projects it had never seen and read every result. Out of 109 confirmed weak spots CryptoRot found 104, the best free post-quantum scanner 88, Semgrep 21 and Snyk Code 19. We labelled the results ourselves, so every label is public with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
+
+The scanner follows fixed rules and uses no AI, so the same code gets the same answer every time.
+
+## Limits
+
+1 scan takes up to 1,500 files and 20 MB of code. Scanning your own folders is free with an hourly limit. GitHub links are free too, 2 a day without an account. With a free key from [cryptorot.tech/account](https://cryptorot.tech/account), set as `CRYPTOROT_KEY`, folders and links share 5 scans a day.
+
+To check every pull request, use the [GitHub Action](https://github.com/marketplace/actions/cryptorot-post-quantum-check).
+
+This client is MIT licensed. The scanning engine runs as a hosted service.
