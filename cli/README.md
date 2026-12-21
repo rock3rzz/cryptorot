@@ -13,14 +13,9 @@ pip install cryptorot
 cryptorot .
 ```
 
-```
-now   MD5 hash  A.java:2
-      Switch to SHA-256 or SHA-3. Hash passwords with Argon2id or scrypt.
-2030  RSA  a.py:2
-      Encryption and key exchange: ML-KEM (FIPS 203) ...
+<img src="https://raw.githubusercontent.com/rock3rzz/cryptorot/main/docs/img/terminal.webp" alt="cryptorot scanning a folder in the terminal. A closed lock rusts and springs open, then the weak spots are listed by the year each one has to go." width="100%">
 
-2 to fix: 1 broken today, 0 with a standards deadline, 1 that quantum computers will break
-```
+The lock shows your result. It rusts further when more needs fixing and stays shut when nothing weak is found.
 
 | You want to | Run |
 |---|---|
@@ -29,8 +24,10 @@ now   MD5 hash  A.java:2
 | Get a cryptography inventory (CycloneDX CBOM) | `cryptorot . --format cbom -o cbom.json` |
 | Send results to GitHub code scanning | `cryptorot . --format sarif -o cryptorot.sarif` |
 | Get everything as JSON | `cryptorot . --format json` |
+| Print the result without the animation | `cryptorot . --no-animation` |
+| Print plain text with no colour | `cryptorot . --no-color` |
 
-`--fail-on` takes `now`, `policy` and `quantum`, separated by commas. The exit code is 0 when the build can pass, 1 when `--fail-on` matched and 2 when the scan could not run.
+`--fail-on` takes `now`, `policy` and `quantum`, separated by commas. In build logs and files the output is always still. The exit code is 0 when the build can pass, 1 when `--fail-on` matched and 2 when the scan could not run.
 
 ## What happens to your code
 

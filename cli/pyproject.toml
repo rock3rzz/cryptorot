@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cryptorot"
-version = "1.0.0"
+version = "1.1.0"
 description = "Find RSA, elliptic curves and broken crypto in Python and Java, with the year each one has to go."
 readme = "README.md"
 requires-python = ">=3.8"

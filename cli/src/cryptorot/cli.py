@@ -11,6 +11,7 @@ import urllib.parse
 import urllib.request
 
 from . import __version__
+from .look import AMBER, EMBER, GREEN, Look, Stage
 
 API = "https://api.cryptorot.tech"
 EXT = (".py", ".java")
@@ -91,27 +92,58 @@ def clean(s):
     return "".join(c if c.isprintable() else " " for c in str(s))
 
 
-def show(rep, tests, color, out):
-    c = (lambda code, s: "\033[%sm%s\033[0m" % (code, s)) if color else (lambda code, s: s)
-    F = [f for f in rep.get("findings", []) if f.get("clock") in CLOCKS and (tests or f.get("scope") == "source")]
-    F.sort(key=lambda f: (f.get("due") or 0, f.get("file", ""), f.get("line", 0)))
-    for f in F:
-        due = f.get("due")
-        year = c("31;1", "now ") if not due else c("33;1", str(due))
-        print("%s  %s  %s" % (year, c("1", clean(f.get("title", ""))), c("2", "%s:%s" % (clean(f.get("file", "")), f.get("line", "")))), file=out)
-        if f.get("fix"):
-            print("      " + clean(f["fix"]), file=out)
+def show(rep, tests, look, name, stage):
+    """The result by year. Findings with the same name and the same fix share 1 entry."""
+    P = look.paint
+    stage.look = look
+    say = stage.say
+    every = [f for f in rep.get("findings", []) if f.get("clock") in CLOCKS]
+    F = every if tests else [f for f in every if f.get("scope") == "source"]
     n = {k: sum(f["clock"] == k for f in F) for k in CLOCKS}
-    if F:
-        print("\n%d to fix: %d broken today, %d with a standards deadline, %d that quantum computers will break" % (len(F), n["now"], n["policy"], n["quantum"]), file=out)
-    else:
-        print("Nothing weak found.", file=out)
-    hidden = 0 if tests else sum(f.get("clock") in CLOCKS and f.get("scope") != "source" for f in rep.get("findings", []))
+    cov = rep.get("coverage") or {}
+    read = "%s file%s" % (format(cov.get("files_parsed", 0), ","), "" if cov.get("files_parsed") == 1 else "s")
+    if cov.get("loc"):
+        read += " and %s line%s" % (format(cov["loc"], ","), "" if cov["loc"] == 1 else "s")
+    top = [P("Crypto", bold=True) + P("Rot", EMBER, bold=True), P("Read %s in %s" % (read, clean(name)), dim=True), ""]
+
+    def lines(k):
+        if not F:
+            return top + [P("Nothing weak found.", GREEN, bold=True)]
+        c = lambda v: int(round(v * k))
+        parts = [P("%d broken today" % c(n["now"]), EMBER, bold=True)] if n["now"] else []
+        if len(F) > n["now"]:
+            parts.append(P("%d with a deadline" % c(len(F) - n["now"]), AMBER, bold=True))
+        return top + [P("%d thing%s to fix" % (c(len(F)), "" if len(F) == 1 else "s"), bold=True), "  ".join(parts)]
+    stage.finish(lines, not F, min(1, (len(F) / 60) ** .5))
+    groups = {}
+    for f in F:
+        groups.setdefault((f.get("due") or 0, clean(f.get("title", "")), clean(f.get("fix") or "")), []).append(f)
+    last = None
+    for (due, title, fix), fs in sorted(groups.items(), key=lambda g: (g[0][0], -len(g[1]), g[0][1])):
+        col = AMBER if due else EMBER
+        if due != last:
+            k = sum(len(v) for g, v in groups.items() if g[0] == due)
+            room = look.width - 26
+            cubes = [P(look.cube + " ", col)] * min(k, room // 2)
+            label = str(due) if due else "Now"
+            stage.bar("  " + P("%-6s" % label, col, bold=True), cubes, P(" %d" % k, bold=True))
+            say()
+            last = due
+        say("        " + P(title, bold=True) + (P("  in %d places" % len(fs), dim=True) if len(fs) > 1 else ""))
+        for f in fs[:6]:
+            say("        " + P(clean(f.get("file", "")), GREEN) + P(":%s" % f.get("line", ""), dim=True))
+        if len(fs) > 6:
+            say("        " + P("and %d more" % (len(fs) - 6), dim=True))
+        if fix:
+            look.wrap(fix, 8)
+        say()
+    hidden, blind = len(every) - len(F), rep.get("blind_spots") or []
     if hidden:
-        print("%d more in tests and examples. Add --tests to see them." % hidden, file=out)
-    blind = rep.get("blind_spots") or []
+        say("  " + P("%d more in tests and examples. Add --tests to see them." % hidden, dim=True))
     if blind:
-        print("%d places could not be read with certainty. Use --format json to list them." % len(blind), file=out)
+        say("  " + P("%d place%s could not be read with certainty. Add --format json to list them." % (len(blind), "" if len(blind) == 1 else "s"), dim=True))
+    if hidden or blind:
+        say()
     return F
 
 
@@ -125,7 +157,8 @@ def main(argv=None):
     ap.add_argument("--tests", action="store_true", help="include findings in tests and examples")
     ap.add_argument("--api-key", default=os.environ.get("CRYPTOROT_KEY", ""), help="key from cryptorot.tech/account, or set CRYPTOROT_KEY")
     ap.add_argument("--api-url", default=os.environ.get("CRYPTOROT_API", API), help=argparse.SUPPRESS)
-    ap.add_argument("--no-color", action="store_true")
+    ap.add_argument("--no-color", action="store_true", help="plain text, no lock")
+    ap.add_argument("--no-animation", action="store_true", help="show the result without moving parts")
     ap.add_argument("--version", action="version", version="cryptorot " + __version__)
     a = ap.parse_args(argv)
     fail_on = [x.strip() for x in a.fail_on.split(",") if x.strip()]
@@ -133,12 +166,17 @@ def main(argv=None):
         ap.error("--fail-on takes now, policy and quantum")
     if fail_on and a.format in ("sarif", "cbom"):
         ap.error("--fail-on works with --format text or json")
+    look = stage = None
     try:
+        # the lock is drawn only when the result itself goes to this terminal
+        look = Look(sys.stdout, a.no_color or bool(a.output) or a.format != "text")
         if "github.com/" in a.target and not os.path.exists(a.target):
             if a.format in ("sarif", "cbom"):
                 raise Fail("clone the repository first to get " + a.format)
-            print("Asking the scan service to read " + a.target, file=sys.stderr)
-            rep = post(a.api_url, "/github", json.dumps({"url": a.target}).encode(), "application/json", a.api_key)
+            name = a.target.split("github.com/", 1)[1].strip("/")
+            stage = Stage(look, "Reading " + clean(name), "The scan service fetches it from GitHub", a.no_animation)
+            with stage:
+                rep = post(a.api_url, "/github", json.dumps({"url": a.target}).encode(), "application/json", a.api_key)
             rep = rep.get("rep", rep)
         else:
             root, names = collect(a.target)
@@ -146,13 +184,17 @@ def main(argv=None):
                 raise Fail("no .py or .java files here")
             if len(names) > MAX_FILES:
                 raise Fail("%d files is over the limit of %d for 1 scan, point cryptorot at a smaller folder" % (len(names), MAX_FILES))
-            print("Sending %d file%s to %s. Your code is deleted when the scan ends." % (len(names), "" if len(names) == 1 else "s", urllib.parse.urlparse(a.api_url).netloc), file=sys.stderr)
-            q = urllib.parse.urlencode({"format": "json" if a.format == "text" else a.format, "name": os.path.basename(os.path.abspath(a.target))})
-            rep = post(a.api_url, "/ci?" + q, pack(root, names), "application/gzip", a.api_key)
+            name = os.path.basename(os.path.abspath(a.target))
+            q = urllib.parse.urlencode({"format": "json" if a.format == "text" else a.format, "name": name})
+            body = pack(root, names)
+            stage = Stage(look, "Reading %s file%s in %s" % (format(len(names), ","), "" if len(names) == 1 else "s", clean(name)),
+                          "%s deletes your code when the scan ends" % urllib.parse.urlparse(a.api_url).netloc, a.no_animation)
+            with stage:
+                rep = post(a.api_url, "/ci?" + q, body, "application/gzip", a.api_key)
         out = open(a.output, "w", encoding="utf-8") if a.output else sys.stdout
         try:
             if a.format == "text":
-                show(rep, a.tests, not (a.no_color or a.output or os.environ.get("NO_COLOR") or not sys.stdout.isatty()), out)
+                show(rep, a.tests, Look(out, True) if a.output else look, name, stage)
             else:
                 json.dump(rep, out, indent=2)
                 out.write("\n")
@@ -166,7 +208,11 @@ def main(argv=None):
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 0
     except KeyboardInterrupt:
+        print(file=sys.stderr)
         return 130
+    finally:
+        if stage:
+            stage.done()
     if fail_on and any(f.get("clock") in fail_on and (a.tests or f.get("scope") == "source") for f in rep.get("findings", [])):
         return 1
     return 0
