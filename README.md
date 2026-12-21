@@ -98,7 +98,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: rock3rzz/cryptorot@v1
+      - uses: rock3rzz/cryptorot@v1.1.0
 ```
 
 The pull request gets a comment listing any weak or quantum-vulnerable crypto it adds and fails if it finds some. Old debt elsewhere in the code is counted without ever blocking a merge. Set `mode: sarif` to send every finding to the Security tab instead.
