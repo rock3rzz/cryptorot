@@ -103,6 +103,15 @@ jobs:
 
 The pull request gets a comment listing any weak or quantum-vulnerable crypto it adds and fails if it finds some. Old debt elsewhere in the code is counted without ever blocking a merge. Set `mode: sarif` to send every finding to the Security tab instead.
 
+### Scan from your terminal
+
+```
+pip install cryptorot
+cryptorot .
+```
+
+It prints every weak spot in the folder with the year it has to go and what to use instead. Your `.py` and `.java` files go to the scan service and are deleted when the scan ends. All the options are on [PyPI](https://pypi.org/project/cryptorot/).
+
 ### Ask Claude
 
 CryptoRot runs as an MCP server, so Claude can check a repository in the middle of a conversation:
