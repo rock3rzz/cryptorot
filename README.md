@@ -110,6 +110,8 @@ pip install cryptorot
 cryptorot .
 ```
 
+<img src="docs/img/terminal.webp" alt="cryptorot scanning a folder in the terminal. A closed lock rusts and springs open, then the weak spots are listed by the year each one has to go." width="100%">
+
 It prints every weak spot in the folder with the year it has to go and what to use instead. Your `.py` and `.java` files go to the scan service and are deleted when the scan ends. All the options are on [PyPI](https://pypi.org/project/cryptorot/).
 
 ### Ask Claude
