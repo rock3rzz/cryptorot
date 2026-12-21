@@ -2,9 +2,176 @@
 
 What changed in CryptoRot, newest first. The scanner uses no AI: every change is a rule that was written and tested.
 
+## 0.8.4, 17 December 2026
+
+On 8 December 2026 India's Controller of Certifying Authorities told licensed CAs to stop issuing digital signature certificates with RSA-2048 or P-256 keys from 1 January 2027 and to use RSA-4096 or P-384. 0.8.4 dates that code to 2027 and cites the order. P-256 CA findings now also cite Microsoft Edge, which stops trusting P-256 CA keys by 15 March 2027.
+
+| Check | Result |
+|---|---|
+| Self-test mutants missed | 0 of 97 |
+| Self-test false positives | 0 of 13 controls |
+| Java planted cases | 33 of 33 |
+
+### Scanner
+
+- An RSA key from 2048 to 3071 bits or an ECDSA P-256 key in a Python or Java file that names an Indian CA, the CCA or Aadhaar eSign and builds a CSR or signs is due in 2027 and cites the CCA order. Other files keep their NIST dates.
+- P-256 CA findings cite the Microsoft Edge announcement next to Mozilla and Chrome.
+
+## 0.8.3, 14 December 2026
+
+On 10 December 2026 Mozilla confirmed that Firefox, like Chrome, stops trusting public certificate chains with a P-256 root or intermediate CA on 15 March 2027 and that Apple and Microsoft are making matching changes. 0.8.3 dates the code that builds those CA keys to 2027 instead of 2031.
+
+| Check | Result |
+|---|---|
+| Self-test mutants missed | 0 of 97 |
+| Self-test false positives | 0 of 13 controls |
+| Java planted cases | 33 of 33 |
+
+### Scanner
+
+- An ECDSA P-256 key in a Python or Java file that builds CA certificates (BasicConstraints with CA set or keyCertSign) is due in 2027 and cites the Mozilla and Chrome announcements. Leaf keys keep the 2031 date.
+- The fix for an undersized curve now recommends P-384 in place of P-256.
+
+## 0.8.2, 14 December 2026
+
+0.8.2 comes from reading every line in the bench that names a weak or quantum vulnerable algorithm and checking whether CryptoRot flagged it. That found 35 kinds of Python miss and 6 kinds of Java miss, all fixed and rechecked on rounds 2 to 7, j1 and j2 with 0 confirmed findings lost. A fresh blind round of 60 Python projects scored 79.3% of alarms confirmed and the 11 lines it missed are now caught. The blind numbers quoted on the site stay the earlier ones until the next full round.
+
+| Check | Result |
+|---|---|
+| New Python rule groups | 35 |
+| New Java rule groups | 6 |
+| Confirmed findings lost on 9 rounds | 0 |
+| Blind Python round 7, alarms confirmed | 79.3% of 301 |
+| 314,000 line generated Java file | 18 s, was over 110 s |
+
+### Scanner
+
+- SSH keys from paramiko, asyncssh and pyOpenSSL key generation, M2Crypto, pyDes, jwcrypto keys, libsecp256k1 through ctypes and more python-ecdsa, coincurve and fastecdsa calls.
+- Calls such as ecdsa.SigningKey.generate after a plain import ecdsa, which every earlier version missed.
+- JWT algorithm lists in settings, dicts and .get defaults, Django password hashers and hashes passed by reference.
+- Java algorithm names handed to a project's own classes, enum tables, super calls, setters and helper methods.
+
+### Fewer false alarms
+
+- Tokens decoded with signature checks turned off, password hashers set only for tests or development, usedforsecurity=False and isinstance checks.
+
+### Speed
+
+- 2 loops in the Java reader grew with the square of the file size. Large generated files such as protobuf classes now scan in seconds.
+
+## 0.8.1, 12 December 2026
+
+0.8.1 recognises tables that map algorithm names to enums, adds a Blowfish rule and catches hand written digest classes. On the 40 projects of the Java blind round, 54 of CryptoRot's alarms are now false where 91 were and 85.5% of its alarms are confirmed. It also finds the 2 faults Semgrep caught there that 0.8.0 missed. These projects were used to check the fixes, so the blind result quoted on the site stays the 0.8.0 one.
+
+| Java blind projects, 40 | 0.8.0 (blind) | 0.8.1 (after fixes) |
+|---|---|---|
+| Confirmed faults found, of 256 | 254 | 256 |
+| False alarms | 91 | 54 |
+| Share of alarms confirmed | 77.5% | 85.5% |
+| Confirmed findings lost |  | 0 |
+
+### Scanner
+
+- Algorithm names put into a map and names returned from a switch on plain name labels, are listed as name only and kept out of the debt count.
+- Sets and lists of signature algorithms stay flagged, because an allow list is where code agrees to accept RSA or elliptic curve signatures. The 9 such lines in dhis2 were labelled false in the blind round and still count as false here.
+- Blowfish is its own finding, dated now for its 64 bit block (Sweet32), across Cipher, SecretKeySpec, KeyGenerator and Bouncy Castle BlowfishEngine.
+- Classes that extend MessageDigest, MessageDigestSpi or Bouncy Castle GeneralDigest and are named for MD4, MD5, SHA-1 or HMAC-MD5 are flagged, which catches the hand written HMACT64 class in jcifs-ng.
+
+### Benchmark
+
+- Round j1, 198 projects: false alarms went from 112 to 109 with no confirmed finding lost. 7 OFBiz lines moved from ECB mode to the new Blowfish finding on the same lines.
+- Round j2, 40 projects: false alarms went from 91 to 54. The 5 new findings were read by hand and all 5 are confirmed.
+
+## 0.8.0, 12 December 2026
+
+Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read by hand. Counted by fault, CryptoRot found 254 of the 256 confirmed crypto faults and Semgrep found 63. On the 144 RSA, elliptic curve and DSA keys CryptoRot found all 144 and Semgrep 10. 77.5% of CryptoRot's alarms were confirmed, against 65.2% for Semgrep.
+
+| Java blind test, 40 projects | CryptoRot 0.8.0 | Semgrep |
+|---|---|---|
+| Confirmed faults found, of 256 | 254 | 63 |
+| Broken or retiring, of 112 | 110 | 53 |
+| Quantum keys, of 144 | 144 | 10 |
+| Share of alarms confirmed | 77.5% | 65.2% |
+| Faults the other tool caught that it missed | 2 | 193 |
+
+### Scanner
+
+- Java source is read as a syntax tree: MessageDigest, Cipher, Signature, KeyPairGenerator, KeyFactory, KeyAgreement, Mac, SecretKeyFactory and KeyGenerator, Bouncy Castle, Commons Codec, Guava hashing, Spring DigestUtils and the JWT libraries jjwt, Nimbus, auth0 and Spring Security.
+- Algorithm names are followed through constants, static fields, enums and string concatenation across files.
+- Hashes that build ids, cache keys and file checksums, the WebSocket handshake and algorithm names that are only compared are listed as harmless and kept out of the debt count.
+- A comment by the call saying the hash does no security work counts the same way as usedforsecurity=False in Python.
+- Java files in test folders are scanned and reported apart from shipped code.
+
+### Benchmark
+
+- Round j1, 198 Java and Android projects, 995 alarms read by hand. The rules were written on it, so its numbers are not quoted.
+- Round j2, 40 projects picked after the rules were locked at commit f9dcd3d: identity servers, security libraries, Android apps, web servers, databases, payment SDKs and business apps.
+- Semgrep found 2 faults CryptoRot missed there: a hand written HMAC-MD5 class in jcifs-ng and a Blowfish key generator in OFBiz.
+- Most of CryptoRot's 91 false alarms in the blind test are tables that map algorithm names to enums. The next version recognises them.
+
+### Website and API
+
+- The paste box tells Java from Python on its own and folder scans pick up .java files.
+- GitHub repository scans and the GitHub Action send Java files with the Python ones.
+- The MCP server has a scan_java_code tool next to scan_python_code.
+- The Compare page has the Java blind test next to the Python one.
+
+## 0.7.2, 4 December 2026
+
+QuantumSafe Scan, cryptoscan-pqc, cbom-scan, PQBlocks and qscan ran on the 40 projects of round 6, scored the way Bandit and Semgrep are. Counted by fault, meaning one weak algorithm doing one job in one function, CryptoRot 0.7.1 found 104 of the 109 confirmed faults and the best of the others found 88. Between them they caught 5 faults CryptoRot missed: an MD5 password check through passlib, ECDSA through libwally and through a hardware key store, an RSA key loaded from a JWK and PBKDF2 with a SHA-1 default. 0.7.2 catches all 5.
+
+|  | 0.7.1 | 0.7.2 |
+|---|---|---|
+| Round 6 confirmed faults another scanner caught that CryptoRot missed | 5 | 0 |
+| Round 6 confirmed faults found, of 109 | 104 | 109 |
+| False alarms added on the 40 round 6 projects |  | 0 |
+| Self-test | 97 planted mistakes, 0 missed | 97 planted mistakes, 0 missed |
+
+### Scanner
+
+- passlib password hashers built on MD5 or SHA-1, such as apr_md5_crypt, md5_crypt and the ldap and hex variants.
+- libwally ECDSA and Schnorr signing and verification, as Bitcoin wallets use them.
+- PKCS#11 mechanisms that run RSA, elliptic curves or DSA inside a hardware key store.
+- RSA and EC keys loaded from a JWK with PyJWT.
+- hashlib.pbkdf2_hmac with MD5 or SHA-1, written out or passed in. When the hash comes in as a parameter, its default counts too, because every caller that leaves it out gets it.
+
+### Benchmark
+
+- Round 6 against every free crypto scanner we could install, out of 109 confirmed faults: CryptoRot 104, QuantumSafe Scan 88, cryptoscan-pqc 49, cbom-scan 48, qscan 41, PQBlocks 34, Semgrep 21, Bandit 20.
+- On the 28 broken or retiring faults, where every tool has rules, QuantumSafe Scan matched CryptoRot at 26, PQBlocks found 20 and Bandit and Semgrep 19.
+- Snyk Code ran on the same 40 projects with every rule on. It found 19 of the 109 confirmed faults and 10 of the 81 quantum keys, with 55% of its crypto alarms confirmed and every fault it found CryptoRot found too.
+- On the 81 quantum keys: CryptoRot 78, QuantumSafe Scan 62, Snyk Code 10 and the rest 40 or fewer.
+- QuantumSafe Scan raised about 20 flags for every confirmed fault and CryptoRot about 4. We read all 2,346 lines the others flagged that CryptoRot did not.
+- PQBlocks stops the whole scan when one file fails to parse, so 4 of the 40 projects got no report from it.
+
+### Website
+
+- The Compare page has the blind test against Snyk Code and every free scanner and a list of every tool we could find, paid ones included.
+- Since 11 December 2026 every count on the site is by fault, so a weakness spread over 9 lines counts once. The grouping script is bench/faults.py.
+
+## 0.7.1, 4 December 2026
+
+Round 5 listed 4 lines that Bandit caught and CryptoRot missed, all in pypykatz, where MD4 builds Windows password hashes through the unicrypto library. Rechecking every Bandit hit for this release turned up a 5th of the same kind that the list had left out. 0.7.1 catches all 5 and the 20 project reports from round 1 now run on the current engine.
+
+|  | 0.7.0 | 0.7.1 |
+|---|---|---|
+| Round 5 lines Bandit or Semgrep caught that CryptoRot missed | 5 (4 listed) | 0 |
+| Round 5 confirmed lines | 120 | 125 |
+| Round 5 precision | 83% | 84% |
+| Round 1 project reports | Engine 0.4 | Engine 0.7.1 |
+
+### Scanner
+
+- md4() called from a hashlib lookalike, such as unicrypto.hashlib, is a finding now. Python's own hashlib only offers MD4 through hashlib.new, which was already covered.
+
+### Website
+
+- The 20 project reports from round 1, from python-rsa to botocore, were rescanned with 0.7.1.
+- Every release now has its own mark, grown from its version number with the hash that draws your account mark. The newest one greets you once when a version ships.
+
 ## 0.7.0, 4 December 2026
 
-Round 4 scored 61% precision. Most false alarms were an MD5 or SHA-1 that only names a file, a cache entry or a record. 0.7 tells those apart, and on 40 projects picked after the rules were locked it scored 82% and missed nothing Bandit or Semgrep found.
+Round 4 scored 61% precision. Most false alarms were an MD5 or SHA-1 that only names a file, a cache entry or a record. 0.7 tells those apart and on 40 projects picked after the rules were locked it scored 82% and missed nothing Bandit or Semgrep found.
 
 |  | 0.6.1 | 0.7 |
 |---|---|---|
@@ -18,7 +185,7 @@ Round 4 scored 61% precision. Most false alarms were an MD5 or SHA-1 that only n
 ### Scanner
 
 - An MD5 or SHA-1 that only builds an ID, a cache key, a file name or a checksum is listed in the inventory and left out of the debt count. The proof trail says why.
-- Anything secret going into the hash, such as a password, token, salt or signing key, keeps the finding, and so does a hash kept as raw bytes, the form confirmed cryptography uses.
+- Anything secret going into the hash, such as a password, token, salt or signing key, keeps the finding and so does a hash kept as raw bytes, the form confirmed cryptography uses.
 - The WebSocket handshake hash, which RFC 6455 defines and which protects nothing, is no longer reported.
 - DES in ECB mode on one line is one finding now, the DES one.
 
@@ -34,7 +201,7 @@ Round 4 scored 61% precision. Most false alarms were an MD5 or SHA-1 that only n
 
 ## 0.6.1, 4 December 2026
 
-Benchmark round 4 on 100 more projects found two gaps: files written in Python 3.14 syntax were skipped, and constants that hold a name were read as hardcoded keys. 0.6.1 fixes both.
+Benchmark round 4 on 100 more projects found two gaps: files written in Python 3.14 syntax were skipped and constants that hold a name were read as hardcoded keys. 0.6.1 fixes both.
 
 |  | 0.6.0 | 0.6.1 |
 |---|---|---|
@@ -58,7 +225,7 @@ Benchmark round 4 on 100 more projects found two gaps: files written in Python 3
 
 ### Website
 
-- The Benchmark page lists every round in one table, and the Projects page lists all 160 projects with their counts.
+- The Benchmark page lists every round in 1 table and the Projects page lists all 160 projects with their counts.
 
 ## 0.6.0, 4 December 2026
 
@@ -76,7 +243,7 @@ Benchmark round 3 on 20 apps and protocol libraries showed the scanner only saw 
 
 - Keys that are loaded or used now count: RSA paddings and number classes, PyCryptodome import_key, python-rsa sign and verify, PyNaCl, coincurve and Electrum keys.
 - DSA is its own finding type. FIPS 186-5 stopped approving it for new signatures in 2023.
-- HMAC with MD5 or SHA-1 passed as digestmod is reported, and so is PyCrypto's old SHA name for SHA-1.
+- HMAC with MD5 or SHA-1 passed as digestmod is reported and so is PyCrypto's old SHA name for SHA-1.
 - Example folders that ship inside a package, such as impacket/examples, count as shipped code.
 - Files that start with a byte order mark are read. 3 files in Microsoft's msal were skipped before.
 - One finding per line and algorithm, so nested calls on one line are not counted twice.

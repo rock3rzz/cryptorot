@@ -1,4 +1,7 @@
-<a href="https://cryptorot.tech"><img src="docs/img/hero.svg" alt="CryptoRot: find the RSA in your code before 2030" width="100%"></a>
+<a href="https://cryptorot.tech"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/img/hero.png">
+  <img src="docs/img/hero.webp" alt="CryptoRot: a closed padlock rusts, springs open in 2030 and collapses by 2035. RSA retires after 2030. Find it in your code first." width="100%">
+</picture></a>
 
 <p align="center">
   <a href="https://cryptorot.tech"><b>Scan a repo</b></a> &nbsp;·&nbsp;
@@ -19,7 +22,7 @@
 
 ## 467 keys to 5
 
-We ran CryptoRot, Bandit and Semgrep on 240 open-source Python projects, 42 million lines, and read every finding by hand. Findings in the same function that use the same algorithm count as 1 fault, so a weakness spread over 9 lines counts once.
+We ran CryptoRot, Bandit and Semgrep on the same 200 open source Python projects, 39 million lines, and read every finding. Findings in the same function that use the same algorithm count as 1 fault, so a weakness spread over 9 lines counts once.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/proof-dark.svg">
@@ -34,7 +37,7 @@ The last round was a blind test, with 40 projects picked after the rules were fr
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/timeline-dark.svg">
-  <img src="docs/img/timeline-light.svg" alt="Timeline from 2026 to 2035: MD5, SHA-1 signatures, ECB and hardcoded keys are broken today, Google, Microsoft and Cloudflare target 2029, NIST deprecates RSA and elliptic curves in 2030 and disallows them after 2035" width="100%">
+  <img src="docs/img/timeline-light.svg" alt="Timeline from 2026 to 2035: MD5, SHA-1 signatures, ECB and hardcoded keys are broken today, India, Microsoft and Cloudflare dates land in 2027, Google targets 2029, NIST deprecates RSA and elliptic curves in 2030 and disallows them after 2035" width="100%">
 </picture>
 
 On 2 December 2026 the NSA told national security systems to move to post-quantum cryptography immediately, and 8 of the largest tech companies backed the call the next day ([what it says](https://cryptorot.tech/nsa-post-quantum-advisory)). In 2019 breaking RSA-2048 was estimated to need 20 million qubits, and the latest estimate is 22,593. Every migration plan starts with the same job, a list of every place your code uses RSA, elliptic curves and old hashes, and CryptoRot writes that list for you.
@@ -48,7 +51,7 @@ On 2 December 2026 the NSA told national security systems to move to post-quantu
   <img src="docs/img/table-light.svg" alt="16 algorithms CryptoRot dates: MD5, MD4, RC4, DES, Triple DES, ECB mode, keys in code and short keys are broken today. SHA-1, RSA, Diffie-Hellman, ECDH and X25519 are due in 2030. ECDSA, EdDSA and DSA are due in 2031." width="100%">
 </picture>
 
-It reads `hashlib`, `hmac`, `cryptography`, PyCryptodome, `rsa`, `python-ecdsa`, PyNaCl and `coincurve`, follows imports, aliases and strings built at runtime, and tells you when it could not resolve something so a gap never passes as clean code.
+In Python it reads `hashlib`, `hmac`, `cryptography`, PyCryptodome, `rsa`, `python-ecdsa`, PyNaCl and `coincurve`. In Java it reads the JCA and Bouncy Castle. It follows imports, aliases and strings built at runtime, and tells you when it could not resolve something so a gap never passes as clean code.
 
 <br>
 
@@ -128,14 +131,14 @@ A fault is one place where code uses one weak algorithm for one job. Confirmed f
 <details>
 <summary><b>Is my code stored?</b></summary>
 <br>
-No. Pasted code and repositories are scanned in memory and deleted when the scan ends. GitHub links are read through the public archive, with no login and no write access.
+No. Files sit in a temporary folder while they are scanned and are deleted when the scan ends. GitHub links are read through the public archive, with no login and no write access.
 <br><br>
 </details>
 
 <details>
 <summary><b>Is it free?</b></summary>
 <br>
-Yes. You get 2 repository scans a day without an account and 5 with a free one, and pasted code does not count toward either. Paid plans for teams are in development.
+Yes. You get 2 repository scans a day without an account and 5 with a free one. Pasted code does not count toward either. Paid plans for teams are in development.
 <br><br>
 </details>
 
@@ -169,7 +172,7 @@ This repository holds the GitHub Action, the docs and the benchmark summary unde
 - [x] Pull request gate, SARIF, CBOM and federal inventory
 - [x] MCP server for Claude
 - [x] Blind benchmark against Bandit and Semgrep
-- [ ] Kotlin and Java
+- [ ] Kotlin
 - [ ] TypeScript and JavaScript
 - [ ] Go
 - [ ] C and C++
