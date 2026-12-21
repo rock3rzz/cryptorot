@@ -2,6 +2,36 @@
 
 What changed in CryptoRot, newest first. The scanner uses no AI: every change is a rule that was written and tested.
 
+## 0.8.5, 22 December 2026
+
+0.8.5 comes from a hand check of the newest Python and Java test projects and a bug hunt with damaged files. It was compared with 0.8.4 on all 577 labelled projects and lost 0 confirmed findings. False alarms on those projects fell from 448 to 363. These projects were used to check the fixes, so the blind results on the site stay the earlier ones.
+
+| Check | 0.8.4 | 0.8.5 |
+|---|---|---|
+| False alarms, newest Python round | 61 | 21 |
+| False alarms, newest Java round | 32 | 22 |
+| False alarms, all 9 rounds | 448 | 363 |
+| Confirmed findings lost |  | 0 |
+| Damaged and hostile file tests passed | 12 of 18 | 18 of 18 |
+
+### Scanner
+
+- Java code that uses Hutool, TweetNaCl, BouncyCastle key classes and its low level curve calls or that runs keytool.
+- Java algorithm names chosen with a condition or kept on an enum constant.
+- Python password and secret hashes on long lines, which earlier versions could mark as harmless.
+- RSA keys made through python-gnupg and RC4 through Samba.
+
+### Fewer false alarms
+
+- Hashes that only make an ID, a cache key or a checksum stay quiet when a nearby comment or module name happens to contain a word such as token or salt.
+- Certificate fingerprints, placeholder values, header names and keys that vendors publish on purpose.
+
+### Reliability
+
+- Damaged files, very large generated files and broken links are skipped and listed, and the rest of the project is still scanned.
+- Functions with thousands of lines scan in about 2 seconds.
+- Line numbers and code excerpts are right in files with unusual line characters.
+
 ## 0.8.4, 17 December 2026
 
 On 8 December 2026 India's Controller of Certifying Authorities told licensed CAs to stop issuing digital signature certificates with RSA-2048 or P-256 keys from 1 January 2027 and to use RSA-4096 or P-384. 0.8.4 dates that code to 2027 and cites the order. P-256 CA findings now also cite Microsoft Edge, which stops trusting P-256 CA keys by 15 March 2027.
