@@ -1,5 +1,5 @@
 name: CryptoRot Post-Quantum Check
-description: Find RSA, elliptic curves and broken crypto in Python and Java. Block pull requests that add them or report to the Security tab.
+description: Find RSA, elliptic curves and broken crypto in Python and Java. Block pull requests that add them.
 author: rk
 branding:
   icon: lock
