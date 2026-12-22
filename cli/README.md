@@ -31,11 +31,11 @@ The lock shows your result. It rusts further when more needs fixing and stays sh
 
 ## What happens to your code
 
-This package is a small client. It sends your `.py` and `.java` files to `api.cryptorot.tech` over HTTPS, the scan runs there and the files are deleted when it ends. We keep no copy and use none of it for training. Inside a git repository, files in your `.gitignore` are never sent. [Privacy](https://cryptorot.tech/privacy)
+This package is a small client. It sends your `.py` and `.java` files to `api.cryptorot.tech` over HTTPS, the scan runs there and the files are deleted when it ends. We keep no copy and use none of it for training. When git runs, untracked files named in your `.gitignore` are not sent. [Privacy](https://cryptorot.tech/privacy)
 
 ## How well it works
 
-We ran CryptoRot and other scanners on 40 open source Python projects it had never seen and read every result. Out of 109 confirmed weak spots CryptoRot found 104, the best free post-quantum scanner 88, Semgrep 21 and Snyk Code 19. We labelled the results ourselves, so every label is public with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
+We ran CryptoRot and other scanners on 40 open source Python projects it had never seen and read every CryptoRot finding in shipped code. Of 109 confirmed weak spots that any tool found in 40 Python projects, CryptoRot 0.7.1 found 104, the best free post-quantum scanner 88, Semgrep 21 and Snyk Code 19. The labels were drafted with AI help and nobody independent has checked them yet. Every label is public with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
 
 The scanner follows fixed rules and uses no AI, so the same code gets the same answer every time.
 

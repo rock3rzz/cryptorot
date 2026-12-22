@@ -20,16 +20,16 @@
 
 <br>
 
-## 467 keys to 5
+## 78 of 81 quantum keys in the blind test
 
-We ran CryptoRot, Bandit and Semgrep on the same 200 open source Python projects, 39 million lines, and read every finding. Findings in the same function that use the same algorithm count as 1 fault, so a weakness spread over 9 lines counts once.
+In the blind test CryptoRot found 78 of 81 quantum keys and the best free quantum scanner we ran found 62. Across 4 rounds we also ran CryptoRot, Bandit and Semgrep on the same 200 open source Python projects, 39 million lines, and read every CryptoRot finding in shipped code. Findings in the same function that use the same algorithm count as 1 fault, so a weakness spread over 9 lines counts once.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/proof-dark.svg">
   <img src="docs/img/proof-light.svg" alt="CryptoRot found 467 of 470 RSA, elliptic curve and DSA keys, against 5 for Bandit and 7 for Semgrep. On 40 held-out projects it found 104 of 109 confirmed crypto faults, against 88 for the best post-quantum scanner, 21 for Semgrep and 19 for Snyk Code, with 82% of its alarms confirmed against 57% for Semgrep." width="100%">
 </picture>
 
-The last round was a blind test, with 40 projects picked after the rules were frozen. Out of 109 confirmed crypto faults that any tool found there, CryptoRot found 104, Semgrep 21, Bandit 20 and Snyk Code 19. We also ran the 5 free post-quantum scanners we could install. The best of them found 88 and matched CryptoRot on broken and retiring crypto, so most of the lead comes from RSA and elliptic curve keys, which Bandit and Semgrep have no rules for. The post-quantum scanners caught 5 faults CryptoRot 0.7.1 missed, and 0.7.2 catches them. The labels were drafted with AI help while reading the code and an independent check is still to come, so every project, commit and label is published with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
+The last round was a blind test, with 40 projects picked after the rules were frozen. Out of 109 confirmed crypto faults that any tool found there, CryptoRot 0.7.1 found 104, Semgrep 21, Bandit 20 and Snyk Code 19. We also ran the 5 free post-quantum scanners we could install. The best of them found 88 and matched CryptoRot on broken and retiring crypto, so most of the lead comes from RSA and elliptic curve keys. Bandit has no rule for RSA or elliptic curves at normal key sizes. We left out its key size rule B505, which found 0 of these keys. The post-quantum scanners caught 5 faults CryptoRot 0.7.1 missed, and 0.7.2 catches them. The labels were drafted with AI help while reading the code and an independent check is still to come, so every project, commit and label is published with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
 
 <br>
 
@@ -62,7 +62,7 @@ In Python it reads `hashlib`, `hmac`, `cryptography`, PyCryptodome, `rsa`, `pyth
   <img src="docs/img/how-light.svg" alt="4 steps: read the code, follow every name back to its import, find what the call protects, then date it against the standard that retires it" width="100%">
 </picture>
 
-CryptoRot is a rule engine with 0 AI inside it. It parses your code, follows every name back to where it came from and checks the result against rules written from cited standards, so the same code always gets the same findings. Your code is never sent to an AI provider. Each finding comes with:
+CryptoRot is a rule engine with 0 AI inside it. It parses your code, follows every name back to where it came from and checks the result against rules written from cited standards, so the same code always gets the same findings. Our scanner never sends your code to an AI company. If you ask Claude to scan code you paste, Claude sees that code. Each finding comes with:
 
 | | |
 |:--|:--|
