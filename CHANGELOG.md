@@ -109,11 +109,11 @@ On 10 December 2026 Mozilla confirmed that Firefox, like Chrome, stops trusting 
 ### Benchmark
 
 - Round j1, 198 projects: false alarms went from 112 to 109 with no confirmed finding lost. 7 OFBiz lines moved from ECB mode to the new Blowfish finding on the same lines.
-- Round j2, 40 projects: false alarms went from 91 to 54. The 5 new findings were read by hand and all 5 are confirmed.
+- Round j2, 40 projects: false alarms went from 91 to 54. The 5 new findings were read and all 5 are confirmed.
 
 ## 0.8.0, 12 December 2026
 
-Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read by hand. 77.5% of the alarms were confirmed. An earlier version of this note compared the result with Semgrep only. That comparison is withdrawn until the scanners built for quantum risk have run on the same projects.
+Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read and labelled with AI help. 77.5% of the alarms were confirmed. An earlier version of this note compared the result with Semgrep only. That comparison is withdrawn until the scanners built for quantum risk have run on the same projects.
 
 ### Scanner
 
@@ -125,7 +125,7 @@ Paste Java, scan a Java repository, run the GitHub Action or ask Claude through 
 
 ### Benchmark
 
-- Round j1, 198 Java and Android projects, 995 alarms read by hand. The rules were written on it, so its numbers are not quoted.
+- Round j1, 198 Java and Android projects, 995 alarms read and labelled with AI help. The rules were written on it, so its numbers are not quoted.
 - Round j2, 40 projects picked after the rules were locked at commit f9dcd3d: identity servers, security libraries, Android apps, web servers, databases, payment SDKs and business apps.
 - CryptoRot missed at least 2 faults there: a hand written HMAC-MD5 class in jcifs-ng and a Blowfish key generator in OFBiz.
 - Most of CryptoRot's 91 false alarms in the blind test are tables that map algorithm names to enums. The next version recognises them.
