@@ -79,7 +79,7 @@ Export everything as a CycloneDX 1.6 CBOM, SARIF 2.1.0, JSON, CSV or an [OMB M-2
 
 ### Scan in the browser
 
-Paste a GitHub link or some Python or Java at **[cryptorot.tech](https://cryptorot.tech)**. There is nothing to install.
+Paste a GitHub link or some Python, Java or JavaScript at **[cryptorot.tech](https://cryptorot.tech)**. There is nothing to install.
 
 ### Add it to every pull request
 
@@ -112,7 +112,7 @@ cryptorot .
 
 <img src="docs/img/terminal.webp" alt="cryptorot scanning a folder in the terminal. A closed lock rusts and springs open, then the weak spots are listed by the year each one has to go." width="100%">
 
-It prints every weak spot in the folder with the year it has to go and what to use instead. Your `.py` and `.java` files go to the scan service and are deleted when the scan ends. All the options are on [PyPI](https://pypi.org/project/cryptorot/).
+It prints every weak spot in the folder with the year it has to go and what to use instead. Your source files go to the scan service and are deleted when the scan ends. All the options are on [PyPI](https://pypi.org/project/cryptorot/).
 
 ### Ask Claude
 
@@ -156,7 +156,7 @@ Yes. You get 2 repository scans a day without an account and 5 with a free one. 
 <details>
 <summary><b>Which languages?</b></summary>
 <br>
-Python and Java today. Java shipped in 0.8.0. JavaScript and TypeScript come next, then Kotlin, Go, C, Swift and Rust, each with its own benchmark round before it ships. <a href="https://cryptorot.tech">Leave your email</a> to hear when they land.
+Python, Java, JavaScript and TypeScript today. JavaScript and TypeScript shipped in 0.9.0 and their benchmark score comes after a new blind test. Kotlin is next, then Go, C, Swift and Rust. <a href="https://cryptorot.tech">Leave your email</a> to hear when they land.
 <br><br>
 </details>
 
@@ -183,8 +183,8 @@ This repository holds the GitHub Action, the docs and the benchmark summary unde
 - [x] Pull request gate, SARIF, CBOM and federal inventory
 - [x] MCP server for Claude
 - [x] Blind benchmark against Bandit and Semgrep
+- [x] JavaScript and TypeScript, first version
 - [ ] Kotlin
-- [ ] TypeScript and JavaScript
 - [ ] Go
 - [ ] C and C++
 - [ ] Swift

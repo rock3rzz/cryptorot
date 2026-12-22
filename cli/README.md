@@ -2,7 +2,7 @@
 
 # CryptoRot
 
-Find the encryption in your Python and Java code that is broken today or about to be retired, with the year each one has to go and what to use instead.
+Find the encryption in your Python, Java and JavaScript code that is broken today or about to be retired, with the year each one has to go and what to use instead.
 
 RSA is a lock that keeps logins, payments and websites private. Quantum computers will be able to open it, so NIST, the US standards body, retires it after 2030. This tool shows you where your code still uses it.
 
@@ -24,6 +24,7 @@ The lock shows your result. It rusts further when more needs fixing and stays sh
 | Get a cryptography inventory (CycloneDX CBOM) | `cryptorot . --format cbom -o cbom.json` |
 | Send results to GitHub code scanning | `cryptorot . --format sarif -o cryptorot.sarif` |
 | Get everything as JSON | `cryptorot . --format json` |
+| See which files would be sent and send nothing | `cryptorot . --list` |
 | Print the result without the animation | `cryptorot . --no-animation` |
 | Print plain text with no colour | `cryptorot . --no-color` |
 
@@ -31,7 +32,7 @@ The lock shows your result. It rusts further when more needs fixing and stays sh
 
 ## What happens to your code
 
-This package is a small client. It sends your `.py` and `.java` files to `api.cryptorot.tech` over HTTPS, the scan runs there and the files are deleted when it ends. We keep no copy and use none of it for training. When git runs, untracked files named in your `.gitignore` are not sent. [Privacy](https://cryptorot.tech/privacy)
+This package is a small client. It sends your source files to `api.cryptorot.tech` over HTTPS, the scan runs there and the files are deleted when it ends. We keep no copy and use none of it for training. Inside a git repository it sends the files git tracks plus new files your `.gitignore` does not cover. A file that was committed before it was ignored is still tracked, so it is sent too. Run `cryptorot . --list` to see every file first without sending anything. [Privacy](https://cryptorot.tech/privacy)
 
 ## How well it works
 

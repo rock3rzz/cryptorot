@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cryptorot"
-version = "1.1.0"
-description = "Find RSA, elliptic curves and broken crypto in Python and Java, with the year each one has to go."
+version = "1.2.0"
+description = "Find RSA, elliptic curves and broken crypto in Python, Java and JavaScript, with the year each one has to go."
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [{name = "rk", email = "rot@cryptorot.tech"}]
-keywords = ["post-quantum", "pqc", "rsa", "cryptography", "cbom", "sarif", "nist", "scanner", "security", "java"]
+keywords = ["post-quantum", "pqc", "rsa", "cryptography", "cbom", "sarif", "nist", "scanner", "security", "java", "javascript", "typescript"]
 classifiers = ["Environment :: Console", "Intended Audience :: Developers", "License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3", "Programming Language :: Java", "Topic :: Security :: Cryptography", "Topic :: Software Development :: Quality Assurance"]
 dependencies = []
 

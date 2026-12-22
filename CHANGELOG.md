@@ -2,6 +2,29 @@
 
 What changed in CryptoRot, newest first. The scanner uses no AI: every change is a rule that was written and tested.
 
+## 0.9.0, 22 December 2026
+
+Scan a JavaScript or TypeScript project from a GitHub link, a folder or pasted code. Every weak spot comes with its line, the year it has to go and what to use instead, the same as in Python and Java. This is the first public version. It misses more than the Python and Java rules do, and we will publish its benchmark score after a new blind test.
+
+### JavaScript and TypeScript
+
+- Node crypto, WebCrypto, jsonwebtoken, jose, CryptoJS, node-forge, elliptic, noble, tweetnacl, libsodium, ethers, web-push and SSH libraries.
+- Algorithms set in another file, behind a helper function, in a list or in a settings object are followed to the place that uses them.
+- Files ending in .js, .jsx, .mjs, .cjs, .ts, .tsx, .mts, .cts, .vue and .svelte. Packed files, type descriptions and node_modules are skipped.
+
+### Java
+
+- Algorithms picked through a constant, a default value or a setter and the names used in signed and encrypted XML.
+
+### Everywhere you use it
+
+- The paste box works out by itself if you gave it Python, Java, JavaScript or TypeScript.
+- Claude has a new scan_javascript_code tool through the MCP server.
+
+### Safer scans
+
+- Each scan runs in its own process with a time and a memory limit, and leftover files are removed when the server starts.
+
 ## 0.8.5, 22 December 2026
 
 0.8.5 comes from a hand check of the newest Python and Java test projects and a bug hunt with damaged files. It was compared with 0.8.4 on all 577 labelled projects and lost 0 confirmed findings. False alarms on those projects fell from 448 to 363. These projects were used to check the fixes, so the blind results on the site stay the earlier ones.

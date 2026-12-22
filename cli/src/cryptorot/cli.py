@@ -1,8 +1,9 @@
-"""cryptorot: sends your .py and .java files to the CryptoRot scan service and prints what has to change."""
+"""cryptorot: sends your source files to the CryptoRot scan service and prints what has to change."""
 import argparse
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -14,7 +15,8 @@ from . import __version__
 from .look import AMBER, EMBER, GREEN, Look, Stage
 
 API = "https://api.cryptorot.tech"
-EXT = (".py", ".java")
+EXT = (".py", ".java", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts", ".vue", ".svelte")
+PACKED = re.compile(r"\.d\.[cm]?ts$|[.-]min\.[cm]?js$")  # type descriptions and packed copies hold no source
 SKIP = {".git", "__pycache__", "node_modules", ".venv", "venv", "site-packages", ".tox", "build", "dist"}
 MAX_FILES, MAX_BYTES = 1500, 20_000_000
 CLOCKS = ("now", "policy", "quantum")
@@ -24,11 +26,22 @@ class Fail(Exception):
     pass
 
 
+def in_git(root):
+    """True when root or a folder above it holds a .git entry."""
+    d = os.path.realpath(root)
+    while not os.path.lexists(os.path.join(d, ".git")):
+        up = os.path.dirname(d)
+        if up == d:
+            return False
+        d = up
+    return True
+
+
 def collect(root):
-    """The .py and .java files under root. Inside a git repository only tracked and unignored files count."""
+    """The Python, Java, JavaScript and TypeScript files under root. Inside a git repository only tracked and unignored files count."""
     if os.path.isfile(root):
         if not root.endswith(EXT):
-            raise Fail("CryptoRot reads .py and .java files")
+            raise Fail("CryptoRot reads Python, Java, JavaScript and TypeScript files")
         return os.path.dirname(root) or ".", [os.path.basename(root)]
     if not os.path.isdir(root):
         raise Fail("no such file or folder: " + root)
@@ -39,6 +52,10 @@ def collect(root):
             names = [n for n in r.stdout.decode("utf-8", "surrogateescape").split("\0") if n]
     except OSError:
         pass
+    if names is None and in_git(root):
+        # without git we cannot tell which files are ignored, so nothing is sent
+        raise Fail("this is a git repository but git could not list its files, so nothing was sent. "
+                   "Run `git status` here to see why (git may be missing, or the folder may belong to another user)")
     if names is None:
         names = []
         for d, dirs, files in os.walk(root):
@@ -47,7 +64,7 @@ def collect(root):
     keep = []
     for n in sorted(set(names)):
         p = os.path.join(root, n)
-        if n.endswith(EXT) and not SKIP.intersection(n.split("/")[:-1]) and os.path.isfile(p) and not os.path.islink(p):
+        if n.endswith(EXT) and not PACKED.search(n) and not SKIP.intersection(n.split("/")[:-1]) and os.path.isfile(p) and not os.path.islink(p):
             keep.append(n)
     return root, keep
 
@@ -68,7 +85,12 @@ def pack(root, names):
 
 
 def post(api, path, body, ctype, key):
-    if not api.startswith("https://") and not api.startswith(("http://localhost", "http://127.0.0.1")):
+    try:
+        u = urllib.parse.urlsplit(api)
+        safe = u.hostname and (u.scheme == "https" or (u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1", "::1")))
+    except ValueError:
+        safe = False
+    if not safe:
         raise Fail("the service address has to start with https://")
     h = {"content-type": ctype, "user-agent": "cryptorot-cli/" + __version__}
     if key:
@@ -148,12 +170,13 @@ def show(rep, tests, look, name, stage):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="cryptorot", description="Find RSA, elliptic curves and broken crypto in Python and Java, with the year each one has to go.",
-                                 epilog="Your .py and .java files are sent to api.cryptorot.tech and deleted when the scan ends. https://cryptorot.tech/privacy")
+    ap = argparse.ArgumentParser(prog="cryptorot", description="Find RSA, elliptic curves and broken crypto in Python, Java and JavaScript, with the year each one has to go.",
+                                 epilog="Your source files are sent to api.cryptorot.tech and deleted when the scan ends. https://cryptorot.tech/privacy")
     ap.add_argument("target", nargs="?", default=".", help="folder, file or public GitHub link (default: this folder)")
     ap.add_argument("--format", choices=("text", "json", "sarif", "cbom"), default="text", help="output format")
     ap.add_argument("-o", "--output", metavar="FILE", help="write the result to FILE")
     ap.add_argument("--fail-on", default="", metavar="LIST", help="exit 1 when a finding is on one of these: now, policy, quantum (comma separated)")
+    ap.add_argument("--list", action="store_true", help="print the files that would be sent, then stop without sending anything")
     ap.add_argument("--tests", action="store_true", help="include findings in tests and examples")
     ap.add_argument("--api-key", default=os.environ.get("CRYPTOROT_KEY", ""), help="key from cryptorot.tech/account, or set CRYPTOROT_KEY")
     ap.add_argument("--api-url", default=os.environ.get("CRYPTOROT_API", API), help=argparse.SUPPRESS)
@@ -168,6 +191,15 @@ def main(argv=None):
         ap.error("--fail-on works with --format text or json")
     look = stage = None
     try:
+        if a.list:
+            if "github.com/" in a.target and not os.path.exists(a.target):
+                raise Fail("--list is for folders on this computer. For a GitHub link only the link is sent")
+            root, names = collect(a.target)
+            for n in names:
+                print(clean(n))
+            size = sum(os.path.getsize(os.path.join(root, n)) for n in names)
+            print("%d file%s, %s bytes. Nothing was sent." % (len(names), "" if len(names) == 1 else "s", format(size, ",")), file=sys.stderr)
+            return 0
         # the lock is drawn only when the result itself goes to this terminal
         look = Look(sys.stdout, a.no_color or bool(a.output) or a.format != "text")
         if "github.com/" in a.target and not os.path.exists(a.target):
@@ -181,7 +213,7 @@ def main(argv=None):
         else:
             root, names = collect(a.target)
             if not names:
-                raise Fail("no .py or .java files here")
+                raise Fail("no Python, Java or JavaScript files here")
             if len(names) > MAX_FILES:
                 raise Fail("%d files is over the limit of %d for 1 scan, point cryptorot at a smaller folder" % (len(names), MAX_FILES))
             name = os.path.basename(os.path.abspath(a.target))
