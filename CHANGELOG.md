@@ -91,11 +91,10 @@ On 10 December 2026 Mozilla confirmed that Firefox, like Chrome, stops trusting 
 
 ## 0.8.1, 12 December 2026
 
-0.8.1 recognises tables that map algorithm names to enums, adds a Blowfish rule and catches hand written digest classes. On the 40 projects of the Java blind round, 54 of CryptoRot's alarms are now false where 91 were and 85.5% of its alarms are confirmed. It also finds the 2 faults Semgrep caught there that 0.8.0 missed. These projects were used to check the fixes, so the blind result quoted on the site stays the 0.8.0 one.
+0.8.1 recognises tables that map algorithm names to enums, adds a Blowfish rule and catches hand written digest classes. On the 40 projects of the Java blind round, 54 of CryptoRot's alarms are now false where 91 were and 85.5% of its alarms are confirmed. It also finds 2 faults 0.8.0 missed there. These projects were used to check the fixes, so the 85.5% is not a blind result.
 
 | Java blind projects, 40 | 0.8.0 (blind) | 0.8.1 (after fixes) |
 |---|---|---|
-| Confirmed faults found, of 256 | 254 | 256 |
 | False alarms | 91 | 54 |
 | Share of alarms confirmed | 77.5% | 85.5% |
 | Confirmed findings lost |  | 0 |
@@ -114,15 +113,7 @@ On 10 December 2026 Mozilla confirmed that Firefox, like Chrome, stops trusting 
 
 ## 0.8.0, 12 December 2026
 
-Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read by hand. Counted by fault, CryptoRot found 254 of the 256 confirmed crypto faults and Semgrep found 63. On the 144 RSA, elliptic curve and DSA keys CryptoRot found all 144 and Semgrep 10. 77.5% of CryptoRot's alarms were confirmed, against 65.2% for Semgrep.
-
-| Java blind test, 40 projects | CryptoRot 0.8.0 | Semgrep |
-|---|---|---|
-| Confirmed faults found, of 256 | 254 | 63 |
-| Broken or retiring, of 112 | 110 | 53 |
-| Quantum keys, of 144 | 144 | 10 |
-| Share of alarms confirmed | 77.5% | 65.2% |
-| Faults the other tool caught that it missed | 2 | 193 |
+Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read by hand. 77.5% of the alarms were confirmed. An earlier version of this note compared the result with Semgrep only. That comparison is withdrawn until the scanners built for quantum risk have run on the same projects.
 
 ### Scanner
 
@@ -136,7 +127,7 @@ Paste Java, scan a Java repository, run the GitHub Action or ask Claude through 
 
 - Round j1, 198 Java and Android projects, 995 alarms read by hand. The rules were written on it, so its numbers are not quoted.
 - Round j2, 40 projects picked after the rules were locked at commit f9dcd3d: identity servers, security libraries, Android apps, web servers, databases, payment SDKs and business apps.
-- Semgrep found 2 faults CryptoRot missed there: a hand written HMAC-MD5 class in jcifs-ng and a Blowfish key generator in OFBiz.
+- CryptoRot missed at least 2 faults there: a hand written HMAC-MD5 class in jcifs-ng and a Blowfish key generator in OFBiz.
 - Most of CryptoRot's 91 false alarms in the blind test are tables that map algorithm names to enums. The next version recognises them.
 
 ### Website and API
@@ -144,7 +135,6 @@ Paste Java, scan a Java repository, run the GitHub Action or ask Claude through 
 - The paste box tells Java from Python on its own and folder scans pick up .java files.
 - GitHub repository scans and the GitHub Action send Java files with the Python ones.
 - The MCP server has a scan_java_code tool next to scan_python_code.
-- The Compare page has the Java blind test next to the Python one.
 
 ## 0.7.2, 4 December 2026
 

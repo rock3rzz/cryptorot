@@ -156,7 +156,7 @@ Yes. You get 2 repository scans a day without an account and 5 with a free one. 
 <details>
 <summary><b>Which languages?</b></summary>
 <br>
-Python and Java today. Java shipped in 0.8.0 after a blind test on 40 projects the rules had never seen: counted by fault, CryptoRot found 254 of 256 confirmed crypto faults and Semgrep 63, with 77.5% of CryptoRot's alarms confirmed against 65.2% for Semgrep. Kotlin comes next, then TypeScript, JavaScript, Go, C, Swift and Rust, each with its own benchmark round before it ships. <a href="https://cryptorot.tech">Leave your email</a> to hear when they land.
+Python and Java today. Java shipped in 0.8.0. JavaScript and TypeScript come next, then Kotlin, Go, C, Swift and Rust, each with its own benchmark round before it ships. <a href="https://cryptorot.tech">Leave your email</a> to hear when they land.
 <br><br>
 </details>
 
