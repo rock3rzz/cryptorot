@@ -104,9 +104,9 @@ def post(api, path, body, ctype, key):
             msg = json.loads(raw).get("detail") or raw
         except (ValueError, AttributeError):
             msg = "the scan service answered " + str(e.code)
-        raise Fail(str(msg)[:300])
+        raise Fail(str(msg)[:300]) from None
     except (urllib.error.URLError, OSError, ValueError) as e:
-        raise Fail("could not reach the scan service: " + str(getattr(e, "reason", e)))
+        raise Fail("could not reach the scan service: " + str(getattr(e, "reason", e))) from None
 
 
 def clean(s):

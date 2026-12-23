@@ -1,5 +1,12 @@
 """Run: python3 -m unittest discover -s cli/tests   (CR_CLI=<cli folder> tests another copy)"""
-import contextlib, io, os, subprocess, sys, tempfile, unittest, urllib.request
+import contextlib
+import io
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+import urllib.request
 sys.path.insert(0, os.path.join(os.environ.get("CR_CLI") or os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from cryptorot import cli  # noqa: E402
 
