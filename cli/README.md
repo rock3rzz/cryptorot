@@ -2,7 +2,7 @@
 
 # CryptoRot
 
-Find the encryption in your Python, Java and JavaScript code that is broken today or about to be retired, with the year each one has to go and what to use instead.
+Find the encryption in your Python, Java, JavaScript and TypeScript code that is broken today or about to be retired, with the year each one has to go and what to use instead.
 
 RSA is a lock that keeps logins, payments and websites private. Quantum computers will be able to open it, so NIST, the US standards body, retires it after 2030. This tool shows you where your code still uses it.
 

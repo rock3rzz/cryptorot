@@ -79,7 +79,7 @@ Export everything as a CycloneDX 1.6 CBOM, SARIF 2.1.0, JSON, CSV or an [OMB M-2
 
 ### Scan in the browser
 
-Paste a GitHub link or some Python, Java or JavaScript at **[cryptorot.tech](https://cryptorot.tech)**. There is nothing to install.
+Paste a GitHub link or some Python, Java, JavaScript or TypeScript at **[cryptorot.tech](https://cryptorot.tech)**. There is nothing to install.
 
 ### Add it to every pull request
 
