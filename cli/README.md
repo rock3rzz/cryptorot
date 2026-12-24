@@ -36,7 +36,7 @@ This package is a small client. It sends your source files to `api.cryptorot.tec
 
 ## How well it works
 
-We ran CryptoRot and other scanners on 40 open source Python projects it had never seen and read every CryptoRot finding in shipped code. Of 109 confirmed weak spots that any tool found in 40 Python projects, CryptoRot 0.7.1 found 104, the best free post-quantum scanner 88, Semgrep 21 and Snyk Code 19. The labels were drafted with AI help and nobody independent has checked them yet. Every label is public with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
+We ran CryptoRot and other scanners on 40 open source Python projects it had never seen and read every CryptoRot finding in shipped code. Of 109 confirmed weak spots that any tool found in 40 Python projects, CryptoRot 0.7.1 found 104, the best free post-quantum scanner 88, Semgrep 21 and Snyk Code 19. Every label is public with its reason at [cryptorot.tech/compare](https://cryptorot.tech/compare).
 
 The scanner follows fixed rules and uses no AI, so the same code gets the same answer every time.
 

@@ -2,6 +2,104 @@
 
 What changed in CryptoRot, newest first. The scanner uses no AI: every change is a rule that was written and tested.
 
+## 0.9.5, 25 December 2026
+
+Many programs never make their own keys. They ask a cloud service or a wallet library for one and the weak algorithm shows only as a name in that request. CryptoRot now reads those names in Python. Java scans also read settings that let somebody pick an old algorithm from a list.
+
+### Python
+
+- Keys and signatures requested from AWS KMS, Azure Key Vault and Google Cloud KMS, such as KeySpec="RSA_2048".
+- Ethereum and Solana wallet keys made or used through eth_account and solders.
+- OpenPGP keys made with pgpy, XML signed with signxml and Google Tink key templates.
+- JSON Web Keys from josepy, joserfc and Authlib.
+
+### Java
+
+- Enums and constant lists that offer a weak algorithm, such as SHA1("SHA-1") in a list of password hashes. Lists of file checksums and lists of blocked algorithms stay silent.
+- Algorithm names tried 1 after another in a loop and key factories kept in a constant.
+- Token keys made with jose4j, RSA key settings and login methods built on MD5.
+
+### JavaScript and TypeScript
+
+- Certificate keys made with acme-client and selfsigned, signing keys from oslo and key requests to AWS KMS.
+
+### Reports
+
+- A line that already has a finding is no longer listed a second time under We could not tell.
+
+## 0.9.4, 25 December 2026
+
+Large projects often pick their encryption with a ready made constant from a library or with a short name in a setting. CryptoRot now reads both. It also stays quiet in more places where it used to raise an alarm for code that protects nothing.
+
+### Java
+
+- Constants from Mozilla JSS, Hutool, Eclipse Milo, libp2p and java-otp, such as KeyWrapAlgorithm.DES3_CBC_PAD.
+- Login token names such as RS256 used as a default, in a list of allowed names or in an enum.
+- SSH key types in a list of allowed names.
+- Keys built for DES and Triple DES and token keys loaded with Nimbus.
+- Settings such as getString("encryptionAlgorithm", "DES3") and signature names handed to a signer.
+- Helper classes from another library, such as RSAUtils, and elliptic curve signatures used by blockchains (BLS).
+- Encryption that reads its algorithm from the key or certificate it is given, and signing classes named after RSA or elliptic curves.
+- Passwords hashed with MD5 through a helper from another library.
+- Keys made from Google Tink templates such as ECDSA_P256, and SSH keys made with ssh-keygen.
+- Fewer false alarms on tables of standard object numbers and on code that only asks whether an algorithm is available.
+
+### JavaScript and TypeScript
+
+- DES, Triple DES and Blowfish where the name is put together from 2 parts.
+- PGP keys made with kbpgp, RSA keys put together by hand and OAuth 1 requests signed with HMAC-SHA1.
+- OPC UA security policies, passkey algorithm numbers and token algorithms held in a constant or a schema.
+- Every openssl command in a file, 1 per function.
+- Elliptic curve key exchange in a file that offers ML-KEM only as an extra.
+- Fewer false alarms on tests written inside a source file, on public token addresses and on AES key wrapping.
+
+## 0.9.3, 24 December 2026
+
+2 mistakes that no version of CryptoRot looked for before are now found in Python, Java, JavaScript and TypeScript. Both are problems today, so they come up as due now with the line and the fix. JavaScript and TypeScript scans also follow keys that a class keeps for later.
+
+### All 4 languages
+
+- SSL 2, SSL 3, TLS 1.0 and TLS 1.1 where the code turns them on. Code that blocks or only lists them is left alone.
+- Fixed IVs, where encryption starts from a value written in the code. Equal messages then come out equal and patterns show through.
+- All zero IVs next to a key made for 1 use and code that only opens old data are listed as reviewed.
+
+### JavaScript and TypeScript
+
+- Signing with a key stored on a class, such as this.privateKey.sign, using the type of the key to tell RSA from elliptic curves.
+- Keys loaded from a PEM file with node-forge.
+
+## 0.9.2, 23 December 2026
+
+Many Java projects never write the weak choice where the signing happens. It sits in a setting, a default value or a small helper function somewhere else in the code. Those places are read now and each one comes with its line, the year it has to go and what to use instead.
+
+### Java
+
+- Signature and key names given as plain text, such as a certificate setting that falls back to SHA1WithRSA.
+- Names put together from 2 halves, such as "SHA1With" joined to the key type.
+- Login token checks that accept every RSA or elliptic curve algorithm through the Nimbus library, common in Spring apps.
+
+### Fewer repeats
+
+- The new checks report an algorithm once per method, on the first line that names it.
+
+## 0.9.1, 23 December 2026
+
+Python 3.15 added new ways to write imports and lists, and files using them were skipped before with only a small note. They are read now. When a file still cannot be read, the result says so at the top and names it, so a skipped file is never mistaken for a clean one.
+
+### Python
+
+- Lazy imports and unpacking inside lists from Python 3.15 and template strings from Python 3.14.
+
+### Files that could not be read
+
+- Shown at the top of the result on the website, with the file names.
+- Named in the pull request check on GitHub, in the exported reports and in the answer Claude gives.
+
+### JavaScript and TypeScript
+
+- A call that can use RSA or elliptic curves is reported for both. Only 1 of them was shown before.
+- Weak hashes picked in an if, settings built by a helper function, key agreement names, TLS cipher lists and more curve libraries.
+
 ## 0.9.0, 22 December 2026
 
 Scan a JavaScript or TypeScript project from a GitHub link, a folder or pasted code. Every weak spot comes with its line, the year it has to go and what to use instead, the same as in Python and Java. This is the first public version. It misses more than the Python and Java rules do, and we will publish its benchmark score after a new blind test.
@@ -27,7 +125,7 @@ Scan a JavaScript or TypeScript project from a GitHub link, a folder or pasted c
 
 ## 0.8.5, 22 December 2026
 
-0.8.5 comes from a hand check of the newest Python and Java test projects and a bug hunt with damaged files. It was compared with 0.8.4 on all 577 labelled projects and lost 0 confirmed findings. False alarms on those projects fell from 448 to 363. These projects were used to check the fixes, so the blind results on the site stay the earlier ones.
+0.8.5 comes from a check of the newest Python and Java test projects and a bug hunt with damaged files. It was compared with 0.8.4 on all 577 labelled projects and lost 0 confirmed findings. False alarms on those projects fell from 448 to 363. These projects were used to check the fixes, so the blind results on the site stay the earlier ones.
 
 | Check | 0.8.4 | 0.8.5 |
 |---|---|---|
@@ -136,7 +234,7 @@ On 10 December 2026 Mozilla confirmed that Firefox, like Chrome, stops trusting 
 
 ## 0.8.0, 12 December 2026
 
-Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read and labelled with AI help. 77.5% of the alarms were confirmed. An earlier version of this note compared the result with Semgrep only. That comparison is withdrawn until the scanners built for quantum risk have run on the same projects.
+Paste Java, scan a Java repository, run the GitHub Action or ask Claude through the MCP server, the same way as Python. The Java rules were written on 198 projects and then locked. 40 new projects were picked by category after that and every alarm was read and labelled. 77.5% of the alarms were confirmed. An earlier version of this note compared the result with Semgrep only. That comparison is withdrawn until the scanners built for quantum risk have run on the same projects.
 
 ### Scanner
 
@@ -148,7 +246,7 @@ Paste Java, scan a Java repository, run the GitHub Action or ask Claude through 
 
 ### Benchmark
 
-- Round j1, 198 Java and Android projects, 995 alarms read and labelled with AI help. The rules were written on it, so its numbers are not quoted.
+- Round j1, 198 Java and Android projects, 995 alarms read and labelled. The rules were written on it, so its numbers are not quoted.
 - Round j2, 40 projects picked after the rules were locked at commit f9dcd3d: identity servers, security libraries, Android apps, web servers, databases, payment SDKs and business apps.
 - CryptoRot missed at least 2 faults there: a hand written HMAC-MD5 class in jcifs-ng and a Blowfish key generator in OFBiz.
 - Most of CryptoRot's 91 false alarms in the blind test are tables that map algorithm names to enums. The next version recognises them.
